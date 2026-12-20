@@ -1,0 +1,10 @@
+node_modules/
+frontend/dist/
+backend/server
+backend/server.exe
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+.DS_Store

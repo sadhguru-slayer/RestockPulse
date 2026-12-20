@@ -1,0 +1,32 @@
+{% comment %}
+  RestockPulse — App Embed (body target) for one-click Theme Embed activation.
+{% endcomment %}
+
+<script>
+  window.RestockPulseConfig = {
+    enabled: true,
+    accentColor: {{ block.settings.accent_color | json }},
+    defaultButtonText: {{ block.settings.default_button_text | json }}
+  };
+</script>
+
+{% schema %}
+{
+  "name": "RestockPulse Embed",
+  "target": "body",
+  "settings": [
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Default accent color",
+      "default": "#111827"
+    },
+    {
+      "type": "text",
+      "id": "default_button_text",
+      "label": "Default button text",
+      "default": "Notify me when available"
+    }
+  ]
+}
+{% endschema %}

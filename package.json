@@ -1,0 +1,16 @@
+{
+  "name": "restockpulse",
+  "private": true,
+  "version": "1.0.0",
+  "description": "RestockPulse - Back-in-Stock Alerts Shopify App",
+  "scripts": {
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "dev:backend": "cd backend && go run ./cmd/server",
+    "test:backend": "cd backend && go test -v -race ./...",
+    "shopify": "shopify"
+  },
+  "devDependencies": {
+    "@shopify/cli": "^3.78.0"
+  }
+}

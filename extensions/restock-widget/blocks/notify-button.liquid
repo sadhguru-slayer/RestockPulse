@@ -1,0 +1,481 @@
+{% comment %}
+  RestockPulse — Back-in-Stock Notify Button (Online Store 2.0 Product App Block)
+{% endcomment %}
+
+{% assign current_variant = product.selected_or_first_available_variant %}
+
+<div
+  id="restockpulse-widget-{{ block.id }}"
+  class="restockpulse-widget"
+  data-block-id="{{ block.id }}"
+  data-design-mode="{{ request.design_mode }}"
+  {% if current_variant.available and request.design_mode == false %}style="display: none;"{% endif %}
+  {{ block.shopify_attributes }}
+>
+  <button
+    type="button"
+    class="restockpulse-trigger-btn"
+    id="restockpulse-trigger-{{ block.id }}"
+    style="
+      background-color: {{ block.settings.button_bg_color }};
+      color: {{ block.settings.button_text_color }};
+      border-radius: {{ block.settings.border_radius }}px;
+    "
+  >
+    {{ block.settings.button_label | escape }}
+  </button>
+
+  {% if request.design_mode and current_variant.available %}
+    <p class="restockpulse-design-hint">
+      RestockPulse preview: visible on sold-out variants in your live store.
+    </p>
+  {% endif %}
+
+  <div
+    id="restockpulse-modal-{{ block.id }}"
+    class="restockpulse-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="restockpulse-modal-title-{{ block.id }}"
+    hidden
+  >
+    <div class="restockpulse-modal-backdrop" data-rp-close></div>
+    <div class="restockpulse-modal-card">
+      <button
+        type="button"
+        class="restockpulse-modal-close"
+        aria-label="Close"
+        data-rp-close
+      >
+        &times;
+      </button>
+
+      <h3 id="restockpulse-modal-title-{{ block.id }}" class="restockpulse-modal-title">
+        {{ block.settings.modal_title | escape }}
+      </h3>
+
+      <p class="restockpulse-variant-label" id="restockpulse-variant-label-{{ block.id }}">
+        {{ product.title | escape }}{% unless current_variant.title == 'Default Title' %} — {{ current_variant.title | escape }}{% endunless %}
+      </p>
+
+      <form id="restockpulse-form-{{ block.id }}" class="restockpulse-form" novalidate>
+        <label class="restockpulse-sr-only" for="restockpulse-email-{{ block.id }}">
+          Email address
+        </label>
+        <input
+          id="restockpulse-email-{{ block.id }}"
+          type="email"
+          name="email"
+          required
+          autocomplete="email"
+          placeholder="{{ block.settings.email_placeholder | escape }}"
+          class="restockpulse-input"
+        />
+        <button
+          type="submit"
+          id="restockpulse-submit-{{ block.id }}"
+          class="restockpulse-submit-btn"
+          style="
+            background-color: {{ block.settings.button_bg_color }};
+            color: {{ block.settings.button_text_color }};
+            border-radius: {{ block.settings.border_radius }}px;
+          "
+        >
+          {{ block.settings.submit_label | escape }}
+        </button>
+      </form>
+
+      <div
+        id="restockpulse-feedback-{{ block.id }}"
+        class="restockpulse-feedback"
+        aria-live="polite"
+        hidden
+      ></div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="restockpulse-data-{{ block.id }}">
+  {
+    "product_id": {{ product.id | json }},
+    "product_title": {{ product.title | json }},
+    "product_handle": {{ product.handle | json }},
+    "selected_variant_id": {{ current_variant.id | json }},
+    "success_message": {{ block.settings.success_message | json }},
+    "variants": [
+      {% for variant in product.variants %}
+        {% assign v_img = variant.featured_image | default: product.featured_image %}
+        {
+          "id": {{ variant.id | json }},
+          "title": {{ variant.title | json }},
+          "available": {{ variant.available | json }},
+          "inventory_item_id": {{ variant.inventory_item_id | default: "" | json }},
+          "image_url": {% if v_img %}{{ v_img | image_url: width: 600 | json }}{% else %}""{% endif %}
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ]
+  }
+</script>
+
+<style>
+  .restockpulse-widget {
+    margin: 12px 0;
+  }
+  .restockpulse-trigger-btn {
+    width: 100%;
+    padding: 12px 20px;
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .restockpulse-trigger-btn:hover {
+    opacity: 0.9;
+  }
+  .restockpulse-design-hint {
+    margin: 6px 0 0;
+    font-size: 12px;
+    opacity: 0.7;
+  }
+  .restockpulse-modal[hidden] {
+    display: none;
+  }
+  .restockpulse-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .restockpulse-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+  }
+  .restockpulse-modal-card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    color: #111827;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  }
+  .restockpulse-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    color: #6b7280;
+  }
+  .restockpulse-modal-title {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .restockpulse-variant-label {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: #4b5563;
+  }
+  .restockpulse-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .restockpulse-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+  .restockpulse-submit-btn {
+    width: 100%;
+    padding: 11px 16px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .restockpulse-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .restockpulse-feedback {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .restockpulse-feedback--success {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+  }
+  .restockpulse-feedback--error {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+  }
+  .restockpulse-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+</style>
+
+<script>
+  (function () {
+    var blockId = {{ block.id | json }};
+    var root = document.getElementById('restockpulse-widget-' + blockId);
+    var dataEl = document.getElementById('restockpulse-data-' + blockId);
+    if (!root || !dataEl) return;
+
+    var payload;
+    try {
+      payload = JSON.parse(dataEl.textContent);
+    } catch (e) {
+      return;
+    }
+
+    var isDesignMode = root.getAttribute('data-design-mode') === 'true';
+    var variantsById = {};
+    (payload.variants || []).forEach(function (v) {
+      variantsById[String(v.id)] = v;
+    });
+
+    var triggerBtn = document.getElementById('restockpulse-trigger-' + blockId);
+    var modal = document.getElementById('restockpulse-modal-' + blockId);
+    var variantLabel = document.getElementById('restockpulse-variant-label-' + blockId);
+    var form = document.getElementById('restockpulse-form-' + blockId);
+    var emailInput = document.getElementById('restockpulse-email-' + blockId);
+    var submitBtn = document.getElementById('restockpulse-submit-' + blockId);
+    var feedbackEl = document.getElementById('restockpulse-feedback-' + blockId);
+
+    var currentVariantId = String(payload.selected_variant_id || '');
+
+    function resolveVariantIdFromDOM() {
+      var params = new URLSearchParams(window.location.search);
+      var urlVariant = params.get('variant');
+      if (urlVariant && variantsById[urlVariant]) {
+        return urlVariant;
+      }
+      var idInput = document.querySelector('form[action*="/cart/add"] [name="id"]');
+      if (idInput && idInput.value && variantsById[String(idInput.value)]) {
+        return String(idInput.value);
+      }
+      return currentVariantId;
+    }
+
+    function updateVisibility() {
+      currentVariantId = resolveVariantIdFromDOM();
+      var variant = variantsById[currentVariantId];
+      if (!variant) return;
+
+      if (variantLabel) {
+        var vSuffix = variant.title && variant.title !== 'Default Title' ? ' \u2014 ' + variant.title : '';
+        variantLabel.textContent = payload.product_title + vSuffix;
+      }
+
+      if (variant.available && !isDesignMode) {
+        root.style.display = 'none';
+      } else {
+        root.style.display = 'block';
+      }
+    }
+
+    function showFeedback(message, isError) {
+      if (!feedbackEl) return;
+      feedbackEl.textContent = message;
+      feedbackEl.className = 'restockpulse-feedback ' + (isError ? 'restockpulse-feedback--error' : 'restockpulse-feedback--success');
+      feedbackEl.hidden = false;
+    }
+
+    function openModal() {
+      if (!modal) return;
+      if (feedbackEl) feedbackEl.hidden = true;
+      modal.hidden = false;
+      if (emailInput) emailInput.focus();
+    }
+
+    function closeModal() {
+      if (!modal) return;
+      modal.hidden = true;
+    }
+
+    if (triggerBtn) {
+      triggerBtn.addEventListener('click', openModal);
+    }
+
+    if (modal) {
+      modal.querySelectorAll('[data-rp-close]').forEach(function (el) {
+        el.addEventListener('click', closeModal);
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal && !modal.hidden) {
+        closeModal();
+      }
+    });
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var email = (emailInput && emailInput.value || '').trim();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showFeedback('Please enter a valid email address.', true);
+          return;
+        }
+
+        var variant = variantsById[currentVariantId] || (payload.variants && payload.variants[0]);
+        if (!variant) {
+          showFeedback('Unable to determine selected variant.', true);
+          return;
+        }
+
+        if (submitBtn) submitBtn.disabled = true;
+        if (feedbackEl) feedbackEl.hidden = true;
+
+        fetch('/apps/restockpulse/subscribe', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            product_id: String(payload.product_id),
+            variant_id: String(variant.id),
+            inventory_item_id: String(variant.inventory_item_id || ''),
+            product_title: payload.product_title,
+            variant_title: variant.title || '',
+            product_handle: payload.product_handle,
+            variant_image_url: variant.image_url || '',
+            email: email
+          })
+        })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (body) {
+              if (!res.ok) {
+                throw new Error(body.error || 'Could not subscribe right now. Please try again.');
+              }
+              return body;
+            });
+          })
+          .then(function () {
+            showFeedback(payload.success_message || 'You are on the list! We will email you as soon as this item is back in stock.', false);
+            if (emailInput) emailInput.value = '';
+          })
+          .catch(function (err) {
+            showFeedback(err.message || 'Something went wrong. Please try again.', true);
+          })
+          .finally(function () {
+            if (submitBtn) submitBtn.disabled = false;
+          });
+      });
+    }
+
+    document.addEventListener('change', function (e) {
+      if (e.target && (e.target.name === 'id' || e.target.closest('variant-selects, variant-radios, form[action*="/cart/add"]'))) {
+        setTimeout(updateVisibility, 0);
+      }
+    });
+
+    window.addEventListener('popstate', updateVisibility);
+
+    if (!window.__restockPulseHistoryPatched) {
+      window.__restockPulseHistoryPatched = true;
+      ['pushState', 'replaceState'].forEach(function (method) {
+        var original = history[method];
+        history[method] = function () {
+          var result = original.apply(this, arguments);
+          window.dispatchEvent(new Event('restockpulse:locationchange'));
+          return result;
+        };
+      });
+    }
+    window.addEventListener('restockpulse:locationchange', updateVisibility);
+
+    updateVisibility();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "RestockPulse Notify",
+  "target": "section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Notify me when available"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button background color",
+      "default": "#111827"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Button border radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "text",
+      "id": "modal_title",
+      "label": "Modal heading",
+      "default": "Get notified when back in stock"
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "Email input placeholder",
+      "default": "Enter your email address"
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Submit button label",
+      "default": "Notify Me"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "You're on the list! We'll email you as soon as this item is back in stock."
+    }
+  ]
+}
+{% endschema %}
