@@ -17,6 +17,7 @@ type tokenExchangeRequest struct {
 	SubjectToken       string `json:"subject_token"`
 	SubjectTokenType   string `json:"subject_token_type"`
 	RequestedTokenType string `json:"requested_token_type"`
+	Expiring           int    `json:"expiring"`
 }
 
 type tokenExchangeResponse struct {
@@ -39,6 +40,7 @@ func ExchangeToken(ctx context.Context, client *http.Client, shop, apiKey, apiSe
 		SubjectToken:       sessionToken,
 		SubjectTokenType:   "urn:ietf:params:oauth:token-type:id_token",
 		RequestedTokenType: "urn:shopify:params:oauth:token-type:offline-access-token",
+		Expiring:           1,
 	}
 
 	body, err := json.Marshal(payload)
