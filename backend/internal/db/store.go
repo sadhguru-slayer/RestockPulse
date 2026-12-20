@@ -541,6 +541,9 @@ func (s *Store) RecordWebhookEvent(ctx context.Context, webhookID, topic, shop s
 
 // EnqueueRestockAlerts atomically moves waiting subscribers for (shop, inventoryItemID) to queued and creates alert_jobs.
 func (s *Store) EnqueueRestockAlerts(ctx context.Context, shop, inventoryItemID string) (int, error) {
+	if shop == "" || inventoryItemID == "" {
+		return 0, nil
+	}
 	tx, err := s.beginTx(ctx)
 	if err != nil {
 		return 0, err

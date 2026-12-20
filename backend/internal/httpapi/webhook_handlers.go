@@ -36,6 +36,10 @@ func (h *WebhookHandler) verifyAndRead(w http.ResponseWriter, r *http.Request) (
 			http.Error(w, "invalid webhook signature", http.StatusUnauthorized)
 			return nil, "", false
 		}
+	} else if strings.HasPrefix(h.cfg.AppURL, "https://") {
+		log.Printf("ERROR: SHOPIFY_API_SECRET is not set in HTTPS environment; rejecting webhook")
+		http.Error(w, "webhook verification misconfigured", http.StatusUnauthorized)
+		return nil, "", false
 	}
 
 	shop := strings.TrimSpace(r.Header.Get("X-Shopify-Shop-Domain"))

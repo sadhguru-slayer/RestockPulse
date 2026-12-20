@@ -3,6 +3,7 @@
 {% endcomment %}
 
 <script>
+  document.documentElement.dataset.restockpulseEmbed = 'true';
   window.RestockPulseConfig = {
     enabled: true,
     accentColor: {{ block.settings.accent_color | json }},

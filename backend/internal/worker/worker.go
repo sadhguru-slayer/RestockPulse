@@ -83,7 +83,10 @@ func (w *Worker) processOne(ctx context.Context) (bool, error) {
 		}
 	}
 
-	productURL := fmt.Sprintf("https://%s/products/%s", job.Shop, job.ProductHandle)
+	productURL := fmt.Sprintf("https://%s", job.Shop)
+	if job.ProductHandle != "" {
+		productURL = fmt.Sprintf("https://%s/products/%s", job.Shop, job.ProductHandle)
+	}
 	if w.appURL != "" && job.TrackingToken != "" {
 		productURL = fmt.Sprintf("%s/r/%s", w.appURL, job.TrackingToken)
 	}
@@ -108,11 +111,11 @@ func (w *Worker) processOne(ctx context.Context) (bool, error) {
 	)
 
 	from := w.fromEmail
-	if job.Settings.SenderName != "" {
+	if safeSender := sanitizeHeaderValue(job.Settings.SenderName); safeSender != "" {
 		addr := w.fromEmail
 		if idx := strings.Index(addr, "<"); idx >= 0 {
 			addr = strings.TrimSpace(addr[idx:])
-			from = fmt.Sprintf("%s %s", job.Settings.SenderName, addr)
+			from = fmt.Sprintf("%s %s", safeSender, addr)
 		}
 	}
 
@@ -140,4 +143,9 @@ func (w *Worker) reschedule(ctx context.Context, job *db.ClaimedAlertJob, sendEr
 	nextRun := time.Now().UTC().Add(time.Duration(backoffSecs) * time.Second)
 	exhausted := job.Attempts >= job.MaxAttempts
 	return w.store.MarkAlertJobRetry(ctx, job.JobID, job.SubscriberID, sendErr.Error(), nextRun, exhausted)
+}
+
+func sanitizeHeaderValue(v string) string {
+	r := strings.NewReplacer("\r", "", "\n", "", "<", "", ">", "", `"`, "")
+	return strings.TrimSpace(r.Replace(v))
 }

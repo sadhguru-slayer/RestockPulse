@@ -270,21 +270,30 @@
 
     var currentVariantId = String(payload.selected_variant_id || '');
 
-    function resolveVariantIdFromDOM() {
+    function findCartVariantInput() {
+      var scope = root.closest('section, .product, main') || document;
+      return scope.querySelector('form[action*="/cart/add"] [name="id"]') ||
+        document.querySelector('form[action*="/cart/add"] [name="id"]');
+    }
+
+    function resolveVariantId(preferInput) {
       var params = new URLSearchParams(window.location.search);
       var urlVariant = params.get('variant');
-      if (urlVariant && variantsById[urlVariant]) {
-        return urlVariant;
-      }
-      var idInput = document.querySelector('form[action*="/cart/add"] [name="id"]');
-      if (idInput && idInput.value && variantsById[String(idInput.value)]) {
-        return String(idInput.value);
+      var idInput = findCartVariantInput();
+      var inputVariant = idInput && idInput.value ? String(idInput.value) : '';
+
+      if (preferInput) {
+        if (inputVariant && variantsById[inputVariant]) return inputVariant;
+        if (urlVariant && variantsById[urlVariant]) return urlVariant;
+      } else {
+        if (urlVariant && variantsById[urlVariant]) return urlVariant;
+        if (inputVariant && variantsById[inputVariant]) return inputVariant;
       }
       return currentVariantId;
     }
 
-    function updateVisibility() {
-      currentVariantId = resolveVariantIdFromDOM();
+    function updateVisibility(preferInput) {
+      currentVariantId = resolveVariantId(Boolean(preferInput));
       var variant = variantsById[currentVariantId];
       if (!variant) return;
 
@@ -295,6 +304,7 @@
 
       if (variant.available && !isDesignMode) {
         root.style.display = 'none';
+        closeModal();
       } else {
         root.style.display = 'block';
       }
@@ -393,11 +403,11 @@
 
     document.addEventListener('change', function (e) {
       if (e.target && (e.target.name === 'id' || e.target.closest('variant-selects, variant-radios, form[action*="/cart/add"]'))) {
-        setTimeout(updateVisibility, 0);
+        setTimeout(function () { updateVisibility(true); }, 0);
       }
     });
 
-    window.addEventListener('popstate', updateVisibility);
+    window.addEventListener('popstate', function () { updateVisibility(false); });
 
     if (!window.__restockPulseHistoryPatched) {
       window.__restockPulseHistoryPatched = true;
@@ -410,9 +420,9 @@
         };
       });
     }
-    window.addEventListener('restockpulse:locationchange', updateVisibility);
+    window.addEventListener('restockpulse:locationchange', function () { updateVisibility(false); });
 
-    updateVisibility();
+    updateVisibility(false);
   })();
 </script>
 

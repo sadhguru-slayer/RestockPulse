@@ -27,6 +27,9 @@ func (h *ProxyHandler) HandleSubscribe(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "invalid app proxy signature"})
 			return
 		}
+	} else if strings.HasPrefix(h.cfg.AppURL, "https://") {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "app proxy verification misconfigured"})
+		return
 	}
 
 	var req struct {

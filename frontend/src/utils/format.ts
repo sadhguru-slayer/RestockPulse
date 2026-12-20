@@ -6,8 +6,7 @@ export function formatCurrencyCents(cents: number): string {
 }
 
 export function formatPercent(value: number): string {
-  const pct = value <= 1 && value > 0 ? value * 100 : value;
-  return `${(pct || 0).toFixed(1)}%`;
+  return `${(value || 0).toFixed(1)}%`;
 }
 
 export function formatDateTime(iso?: string | null): string {

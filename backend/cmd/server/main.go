@@ -19,6 +19,9 @@ import (
 
 func main() {
 	cfg := config.Load()
+	if cfg.ShopifyAPISecret == "" {
+		log.Println("WARNING: SHOPIFY_API_SECRET is empty; HMAC/JWT verification is disabled for local dev and will fail closed if APP_URL uses https://")
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()

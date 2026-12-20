@@ -15,6 +15,7 @@ type Config struct {
 	ResendAPIKey     string
 	FromEmail        string
 	FrontendDist     string
+	BillingTest      bool
 }
 
 // Load reads configuration from environment variables with sensible defaults.
@@ -36,6 +37,8 @@ func Load() Config {
 		frontendDist = "./frontend/dist"
 	}
 
+	billingTest := !strings.EqualFold(strings.TrimSpace(os.Getenv("SHOPIFY_BILLING_TEST")), "false")
+
 	return Config{
 		Port:             port,
 		DatabaseURL:      strings.TrimSpace(os.Getenv("DATABASE_URL")),
@@ -45,5 +48,6 @@ func Load() Config {
 		ResendAPIKey:     strings.TrimSpace(os.Getenv("RESEND_API_KEY")),
 		FromEmail:        fromEmail,
 		FrontendDist:     frontendDist,
+		BillingTest:      billingTest,
 	}
 }

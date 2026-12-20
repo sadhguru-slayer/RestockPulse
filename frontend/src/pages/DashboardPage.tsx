@@ -172,7 +172,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           </Card>
         </InlineGrid>
 
-        {!onboarding?.completed && (
+        {!loading && data && !onboarding?.completed && (
           <Layout>
             <Layout.Section>
               <Card>

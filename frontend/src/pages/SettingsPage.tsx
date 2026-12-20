@@ -3,7 +3,6 @@ import {
   Banner,
   BlockStack,
   Box,
-  Button,
   Card,
   Checkbox,
   Divider,
@@ -217,17 +216,6 @@ export function SettingsPage() {
                     checked={form.show_branding}
                     onChange={(checked) => setForm((prev) => ({ ...prev, show_branding: checked }))}
                   />
-
-                  <InlineStack align="end">
-                    <Button
-                      variant="primary"
-                      loading={saving}
-                      disabled={!isDirty}
-                      onClick={() => void handleSave()}
-                    >
-                      Save Settings
-                    </Button>
-                  </InlineStack>
                 </FormLayout>
               </Card>
             </Layout.Section>

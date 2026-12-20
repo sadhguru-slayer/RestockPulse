@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AppProvider } from '@shopify/polaris';
+import { AppProvider, Box, InlineStack, Link, Text } from '@shopify/polaris';
 import enTranslations from '@shopify/polaris/locales/en.json';
 import { NavMenu } from '@shopify/app-bridge-react';
 import { DashboardPage } from './pages/DashboardPage';
@@ -60,6 +60,20 @@ export function App() {
       {route === '/subscribers' && <SubscribersPage />}
       {route === '/settings' && <SettingsPage />}
       {route === '/billing' && <BillingPage />}
+
+      <Box paddingBlockStart="600" paddingBlockEnd="600">
+        <InlineStack align="center" gap="400">
+          <Link url="/privacy" external>
+            Privacy Policy
+          </Link>
+          <Text as="span" variant="bodySm" tone="subdued">
+            ·
+          </Text>
+          <Link url="/terms" external>
+            Terms of Service
+          </Link>
+        </InlineStack>
+      </Box>
     </AppProvider>
   );
 }

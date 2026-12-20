@@ -6,6 +6,8 @@ import (
 	"embed"
 	"fmt"
 	"io/fs"
+	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
@@ -31,6 +33,9 @@ func ConnectStore(ctx context.Context, databaseURL string) (*Store, error) {
 	}
 
 	dsn := resolveSQLiteDSN(trimmed)
+	if err := ensureSQLiteParentDir(dsn); err != nil {
+		return nil, err
+	}
 	sqldb, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite %q: %w", dsn, err)
@@ -74,6 +79,27 @@ func resolveSQLiteDSN(databaseURL string) string {
 	default:
 		return databaseURL
 	}
+}
+
+func ensureSQLiteParentDir(dsn string) error {
+	if dsn == ":memory:" || strings.Contains(dsn, "mode=memory") {
+		return nil
+	}
+	path := strings.TrimPrefix(dsn, "file:")
+	if idx := strings.IndexByte(path, '?'); idx >= 0 {
+		path = path[:idx]
+	}
+	if path == "" || path == ":memory:" {
+		return nil
+	}
+	dir := filepath.Dir(path)
+	if dir == "." || dir == "" {
+		return nil
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return fmt.Errorf("create sqlite directory %q: %w", dir, err)
+	}
+	return nil
 }
 
 // Connect initializes a pgxpool connection pool and runs embedded SQL migrations.

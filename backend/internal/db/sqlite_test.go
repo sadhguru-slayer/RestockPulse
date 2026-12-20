@@ -20,7 +20,7 @@ func TestResolveSQLiteDSN(t *testing.T) {
 
 func TestSQLiteStoreEndToEndSmoke(t *testing.T) {
 	ctx := context.Background()
-	dbPath := filepath.Join(t.TempDir(), "smoke.db")
+	dbPath := filepath.Join(t.TempDir(), "nested", "data", "smoke.db")
 
 	store, err := ConnectStore(ctx, "sqlite://"+dbPath)
 	if err != nil {

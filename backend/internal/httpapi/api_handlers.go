@@ -178,7 +178,7 @@ func (h *APIHandler) HandleBillingSubscribe(w http.ResponseWriter, r *http.Reque
 		returnURL = h.cfg.AppURL
 	}
 
-	confirmURL, subID, err := h.shopify.CreateAppSubscription(r.Context(), shop, shopRec.AccessToken, returnURL, true)
+	confirmURL, subID, err := h.shopify.CreateAppSubscription(r.Context(), shop, shopRec.AccessToken, returnURL, h.cfg.BillingTest)
 	if err != nil {
 		writeJSON(w, http.StatusBadGateway, map[string]string{"error": err.Error()})
 		return

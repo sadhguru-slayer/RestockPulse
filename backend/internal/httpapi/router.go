@@ -22,6 +22,9 @@ func NewRouter(cfg config.Config, store *db.Store, shopifyClient *shopify.Client
 			"app":    "RestockPulse",
 		})
 	})
+	mux.HandleFunc("GET /privacy", handlePrivacyPage)
+	mux.HandleFunc("GET /terms", handleTermsPage)
+	mux.HandleFunc("GET /auth/callback", handleAuthCallback(cfg))
 
 	api := NewAPIHandler(cfg, store, shopifyClient)
 	apiMux := http.NewServeMux()
